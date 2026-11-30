@@ -1615,7 +1615,7 @@ def fallback_translate(ph, it, theme_id, spoken, bare, en, frw):
     return "", "untranslated"
 
 def word_lead(spoken: str) -> str:
-    s = (spoken or "").strip()
+    s = re.sub(r"[\s?!.…]+$", "", (spoken or "").strip())
     if not s:
         return ""
     return cap_first(s) + ", en anglais, se dit"
@@ -1664,9 +1664,107 @@ def phrase_lead(display: str) -> str:
         return ""
     return f"Pour dire {mid} en anglais, on dit…"
 
+
+# ---------------------------------------------------------------------------
+# Hand-reviewed phrase translations (tools/discover_phrase_fr_fixes.tsv).
+# Key = English example phrase (applies everywhere) or "#item-id" (one item).
+def _load_fixes():
+    fx = {}
+    p = ROOT / "discover_phrase_fr_fixes.tsv"
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.startswith("//"):
+                continue
+            k, _, v = line.partition("\t")
+            if v.strip():
+                fx[k.strip()] = v.strip()
+    return fx
+PHRASE_FIXES = _load_fixes()
+
+def _load_word_fixes():
+    fx = {}
+    p = ROOT / "discover_word_fr_fixes.tsv"
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            k, _, v = line.partition("\t")
+            if k.strip() and v.strip():
+                fx[k.strip()] = v.strip()
+    return fx
+WORD_FIXES = _load_word_fixes()
+
+PROPER_STARTS = {
+    "pepper", "biscuit", "cloud", "splash", "momo", "titou", "lucas", "jack",
+    "cendrillon", "boucle", "mars", "jupiter", "saturne", "vénus", "neptune",
+    "uranus", "mercure", "big", "londres", "noël",
+}
+NBSP = "\u00a0"
+
+def _is_proper_start(word: str) -> bool:
+    w = word.strip("«»\"'(").rstrip(",")
+    if not w:
+        return False
+    return w.casefold() in PROPER_STARTS
+
+def normalize_display(fr: str, en: str) -> str:
+    s = re.sub(r"\s+", " ", (fr or "").replace(NBSP, " ")).strip()
+    if not s:
+        return s
+    s = s.replace("’", "'").replace("...", "…")
+    s = re.sub(r"\s*([!?;:])", r" \1", s)          # French spacing before ! ? ; :
+    s = re.sub(r"([!?]) (?=[!?])", r"\1", s)
+    en = (en or "").strip()
+    end_en = en[-1:] if en else ""
+    if end_en in ".!?":
+        if not re.search(r"[.!?…]$", s):
+            s = s + ("." if end_en == "." else " " + end_en)
+    elif end_en not in "…" and s.endswith(".") and not s.endswith("..."):
+        s = s[:-1].rstrip()
+    first = s.split(" ")[0]
+    if re.match(r"^[A-Z] comme ", s):
+        return s
+    if en[:1].isupper() or end_en in ".!?":
+        s = s[:1].upper() + s[1:]
+    elif en[:1].islower() and not _is_proper_start(first):
+        s = s[:1].lower() + s[1:]
+    # non-breaking space before French high punctuation (display only; slugs ignore it)
+    s = re.sub(r" ([!?;:»])", NBSP + r"\1", s)
+    s = s.replace("« ", "«" + NBSP)
+    return s
+
+def lead_mid(display: str) -> str:
+    s = (display or "").replace(NBSP, " ").strip()
+    s = re.sub(r"[\s.!?…]+$", "", s).strip()
+    if not s:
+        return s
+    # internal sentence breaks become commas: "Brr ! L'eau est froide" -> "brr, l'eau est froide"
+    parts = re.split(r"\s*[.!?…]+\s+", s)
+    out = []
+    for part in parts:
+        part = part.strip().rstrip(",")
+        if not part:
+            continue
+        first = part.split(" ")[0]
+        if not _is_proper_start(first) and not re.match(r"^[A-Z] comme ", part):
+            part = part[:1].lower() + part[1:]
+        out.append(part)
+    return ", ".join(out)
+
+def phrase_lead2(display: str) -> str:
+    mid = lead_mid(display)
+    return f"Pour dire {mid} en anglais, on dit…" if mid else ""
+
+def js_default_lead(display: str) -> str:
+    """Mirror of discoverPhraseLead() default in index.html."""
+    s = (display or "").replace(NBSP, " ").strip()
+    s = re.sub(r"[\s.!?…]+$", "", s).strip()
+    if not s:
+        return ""
+    return "Pour dire " + s[:1].lower() + s[1:] + " en anglais, on dit…"
+
 def main() -> None:
     word_map = {}  # same as discover-fr words
     phrase_map = {}  # "#id" -> display fr
+    lead_map = {}  # "#id" -> spoken lead when it differs from the JS default
     reasons = collections.Counter()
     todo = {}  # slug -> [text, lang]
     untranslated = []
@@ -1684,6 +1782,7 @@ def main() -> None:
             en = it.get("en") or ""
             iid = it.get("id") or ""
             spoken, reason = frlib.speak_fr(fr, en, tid, iid)
+            spoken = WORD_FIXES.get(spoken, spoken)
             if iid in frlib.ID_OVERRIDES:
                 word_map["#" + iid] = spoken
                 used_id_words += 1
@@ -1707,16 +1806,22 @@ def main() -> None:
                 n_phrase += 1
                 todo[slug(ph, "en-US")] = [ph, "en-US"]
                 disp, why = translate_phrase(it, tid)
+                if ("#" + iid) in PHRASE_FIXES:
+                    disp, why = PHRASE_FIXES["#" + iid], "reviewed-id"
+                elif ph in PHRASE_FIXES:
+                    disp, why = PHRASE_FIXES[ph], "reviewed"
+                disp = normalize_display(disp, ph)
                 reasons[why] += 1
                 if not disp:
                     untranslated.append((tid, iid, en, fr, ph, spoken))
                     continue
                 phrase_map["#" + iid] = disp
                 used_id_phrases += 1
-                todo[slug(disp, "fr-FR")] = [disp, "fr-FR"]
-                leadp = phrase_lead(disp)
+                leadp = phrase_lead2(disp)
                 if leadp:
                     todo[slug(leadp, "fr-FR")] = [leadp, "fr-FR"]
+                    if leadp != js_default_lead(disp):
+                        lead_map["#" + iid] = leadp
             else:
                 reasons["no-phrase"] += 1
 
@@ -1735,6 +1840,7 @@ def main() -> None:
     js = "/* Hello Titou — spoken French for Découvrir (generated by tools/build_discover_prompts.py) */\n"
     js += "window.HT_DISCOVER_FR = " + json.dumps(word_map, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.HT_DISCOVER_PHRASE_FR = " + json.dumps(phrase_map, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    js += "window.HT_DISCOVER_PHRASE_LEAD = " + json.dumps(lead_map, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (REPO / "discover-fr.js").write_text(js, encoding="utf-8")
     (Path("/workspace/discover2tap/discover_prompts_todo.json")).write_text(json.dumps(todo, ensure_ascii=False, indent=0), encoding="utf-8")
     (Path("/workspace/discover2tap/discover_phrase_untranslated.json")).write_text(
@@ -1748,11 +1854,11 @@ def main() -> None:
             key = "#" + (it.get("id") or "")
             if key in phrase_map:
                 lines.append("%s  %r  %r -> %r  lead=%r" % (
-                    t["id"], it.get("en"), en_phrase(it), phrase_map[key], phrase_lead(phrase_map[key])))
+                    t["id"], it.get("en"), en_phrase(it), phrase_map[key], phrase_lead2(phrase_map[key])))
                 shown += 1
-                if shown >= 80:
+                if shown >= 100000:
                     break
-        if shown >= 80:
+        if shown >= 100000:
             break
     (Path("/workspace/discover2tap/discover_prompts_review.txt")).write_text("\n".join(lines), encoding="utf-8")
     print("wrote discover-fr.js, todo, review; untranslated file")

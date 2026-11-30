@@ -2398,8 +2398,6 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
       if (wlead) prefetchUrl(audioUrl(wlead, "fr-FR")).catch(function () {});
       const line = discoverLine(it);
       if (line) prefetchUrl(audioUrl(line, "en-US")).catch(function () {});
-      const pfr = discoverPhraseFr(it);
-      if (pfr) prefetchUrl(audioUrl(pfr, "fr-FR")).catch(function () {});
       const plead = discoverPhraseLead(it);
       if (plead) prefetchUrl(audioUrl(plead, "fr-FR")).catch(function () {});
       if (it.prompt && store.frenchPrompts) prefetchUrl(audioUrl(it.prompt, "fr-FR")).catch(function () {});
@@ -2666,22 +2664,18 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
   function discoverWordLead(item) {
-    const fr = discoverFr(item);
+    const fr = String(discoverFr(item) || "").trim().replace(/[\s?!.\u2026]+$/g, "");
     if (!fr) return "";
     return capFrLead(fr) + ", en anglais, se dit";
   }
   function discoverPhraseLead(item) {
     const disp = discoverPhraseFr(item);
     if (!disp) return "";
-    let mid = String(disp).replace(/[.!?…]+$/g, "").trim();
+    const L = window.HT_DISCOVER_PHRASE_LEAD || {};
+    if (item.id && L["#" + item.id]) return L["#" + item.id];
+    const mid = String(disp).replace(/\u00a0/g, " ").trim().replace(/[\s.!?\u2026]+$/g, "").trim();
     if (!mid) return "";
-    const first = mid.split(/\s+/)[0] || "";
-    const starters = "je tu il elle on nous vous ils elles le la les un une des c'est ce cet cette ça où quoi qui comment pourquoi quand regarde écoute voici voilà bravo merci attention allons allez à qu'est-ce j'entends j'aime j'ai je suis";
-    const low = first.toLowerCase().replace(/[’]/g, "'");
-    if (starters.split(" ").indexOf(low) >= 0 || /^(j'|c'|l'|d'|qu'|s'|n'|m'|t')/i.test(low)) {
-      mid = mid.charAt(0).toLowerCase() + mid.slice(1);
-    }
-    return "Pour dire " + mid + " en anglais, on dit…";
+    return "Pour dire " + mid.charAt(0).toLowerCase() + mid.slice(1) + " en anglais, on dit\u2026";
   }
   let discoverHeard = {};
   let discoverFocus = "word";
