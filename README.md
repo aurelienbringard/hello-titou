@@ -30,7 +30,7 @@ Dans chaque thème, les mots vont du plus facile au plus difficile : l’âge de
 
 **Le ballon de Titou** fait réviser uniquement les images déjà rencontrées par le profil enfant dans Découvrir, Trouve ou Mémoire : le mot anglais reprend l'enregistrement de la carte, et l'enfant éclate le ballon correspondant. Le jeu reste verrouillé tant que deux images distinctes n'ont pas été parcourues, y compris si un parent a activé « tout débloquer ». Il propose ensuite 2 à 4 ballons selon l'âge et le vocabulaire disponible, en cinq manches, sans introduire d'image inconnue parmi les choix.
 
-La voix est en **anglais américain**. Une consigne en français peut précéder les questions. Le jeu est **réservé aux comptes parents validés**. Les progrès (étoiles, mots appris) sont synchronisés entre les appareils du compte ; d’éventuels progrès déjà enregistrés en local sont conservés et peuvent être repris après connexion.
+La voix est en **anglais américain**. Une consigne en français peut précéder les questions. Le jeu est **gratuit** et se joue **sans compte** : les profils et les progrès (étoiles, mots appris, accessoires) restent alors sur l’appareil (`localStorage`). Un compte parent, gratuit et facultatif, sauvegarde les profils et les synchronise entre les appareils ; les profils déjà créés sur l’appareil y sont ajoutés à la connexion.
 
 ## Jouer
 
@@ -40,13 +40,11 @@ Ou ouvrir le fichier `index.html` dans un navigateur (Chrome, Safari, Edge…), 
 
 ## Parents
 
-En haut à droite : **Se connecter** (e-mail + mot de passe) si votre accès a déjà été validé, ou **Accès anticipé gratuit** pour déposer une demande (bêta testeur). Sans compte validé, le jeu n’est pas accessible. Une fois le parent connecté, les enfants n’ont plus rien à taper : ils choisissent juste leur avatar. La zone parents (profils, remise à zéro) est protégée par une petite question.
-
-Des offres d’abonnement (19 € / mois ou 399 € à vie) sont présentées dans la page **Abonnements**. Les paiements ne sont pas encore ouverts. Un accès anticipé gratuit est proposé aux bêta testeurs, sur demande et après validation (voir `tools/early_access.md`).
+On joue tout de suite avec ▶, sans compte. En haut à droite, **Se connecter** permet de se connecter ou de **créer un compte** (e-mail + mot de passe, confirmation par e-mail) pour sauvegarder les profils des enfants. Les enfants n’ont rien à taper : ils choisissent juste leur avatar. La zone parents (profils, remise à zéro) est protégée par une petite question.
 
 ## Technique
 
-Application statique : `index.html` (jeu), `content.js` (catégories, thèmes, mots et phrases) et `games.js` (les 21 jeux, la révision, les accessoires et l’espace « Les chiots sauveteurs » avec sa Mission sauvetage). L’audio est hébergé sur un bucket public Supabase. Les pages publiques (accueil, blog, aide, mentions) restent accessibles sans compte. Le jeu lui-même exige un compte parent validé ; le navigateur peut encore conserver des progrès locaux (`localStorage`) pour les reprendre après connexion.
+Application statique : `index.html` (jeu), `content.js` (catégories, thèmes, mots et phrases) et `games.js` (les 21 jeux, la révision, les accessoires et l’espace « Les chiots sauveteurs » avec sa Mission sauvetage). L’audio est hébergé sur un bucket public Supabase. Tout est accessible sans compte. Les anciennes adresses `/abonnements/` et `/acces-anticipe/` redirigent vers l’accueil.
 
 ## Nom de domaine
 
