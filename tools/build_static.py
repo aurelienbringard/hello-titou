@@ -2,7 +2,8 @@
 """Generate crawlable static pages, robots.txt, sitemap.xml, llms.txt and SEO snippets.
 
 Reads index.html, blog-posts.js and seo-content.js from the project root.
-Writes HTML under /blog/, /contact/, /abonnements/, /aide/, legal paths, plus
+Writes HTML under /blog/, /contact/, /aide/, legal paths, redirects for retired
+paths (/abonnements/, /acces-anticipe/), plus
 assets/site.css, robots.txt, sitemap.xml, llms.txt, llms-full.txt, site.webmanifest, 404.html.
 
 Usage:
@@ -28,14 +29,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://hellotitou.fr"
-TODAY = date(2026, 11, 21).isoformat()
+TODAY = date(2026, 11, 30).isoformat()
 SEO_JS_VER = "202611211050"
 
 PUBLIC_PATHS = {
     "": "/",
     "accueil": "/",
     "blog": "/blog/",
-    "abonnements": "/abonnements/",
     "aide": "/aide/",
     "parents": "/aide/",
     "mentions": "/mentions-legales/",
@@ -46,13 +46,11 @@ PUBLIC_PATHS = {
     "cookies": "/cookies/",
     "contact": "/contact/",
     "contactez-nous": "/contact/",
-    "acces-anticipe": "/acces-anticipe/",
 }
 
 NAV = [
     ("/", "Accueil", "home"),
     ("/blog/", "Blog", "blog"),
-    ("/abonnements/", "Abonnements", "abonnements"),
     ("/aide/", "Parents/Aide", "aide"),
     ("/contact/", "Contactez-nous", "contact"),
 ]
@@ -64,7 +62,6 @@ FOOTER = [
     ("/confidentialite/", "Politique de confidentialité"),
     ("/cookies/", "Cookies"),
     ("/contact/", "Contactez-nous"),
-    ("/acces-anticipe/", "Accès anticipé gratuit"),
     ("/blog/", "Blog"),
 ]
 
@@ -129,12 +126,6 @@ html.static-page .site-nav-drop a:visited {
 }
 html.static-page .site-nav-drop a {
   display: flex; align-items: center; width: 100%;
-}
-html.static-page .site-header-actions a.pill.header-early,
-html.static-page .site-header-actions .header-early { display: none !important; }
-@media (min-width: 1320px) {
-  html.static-page .site-header-actions a.pill.header-early,
-  html.static-page .site-header-actions .header-early { display: inline-flex !important; white-space: nowrap; }
 }
 html.static-page .article-toc a {
   display: block; width: 100%; text-align: left; color: inherit; text-decoration: none;
@@ -217,17 +208,14 @@ def extract_aide_html(index_html: str) -> str:
         "<h1>Parents / Aide</h1>"
         "<p>Hello Titou aide les enfants de 4 à 8 ans à entendre l'anglais et à apprendre des mots par le jeu, avec Titou. Tout est pensé pour que l'enfant n'ait rien à taper.</p>"
         "<h2>Jouer</h2>"
-        "<p>Le jeu est réservé aux familles dont le compte parent a été validé. Une fois connecté, touchez ▶ pour choisir un profil (mascotte, âge, prénom facultatif), puis une catégorie et un mini-jeu&nbsp;: Découvrir, Trouve, ou Mémoire. La voix est en anglais américain. Une consigne en français peut précéder les questions.</p>"
+        "<p>Le jeu est gratuit et se lance tout de suite, sans compte. Touchez ▶ pour choisir un profil (mascotte, âge, prénom facultatif), puis une catégorie et un mini-jeu&nbsp;: Découvrir, Trouve, ou Mémoire. La voix est en anglais américain. Une consigne en français peut précéder les questions.</p>"
         "<p><a class=\"pill ok\" href=\"/#play\">Jouer avec Titou</a></p>"
         "<h2>Compte parent</h2>"
-        "<p>L'inscription libre n'est pas ouverte. Pour tester Hello Titou en tant que bêta testeur, déposez une demande d'accès anticipé gratuit. Après validation, vous recevez un e-mail pour activer votre compte parent, jouer et synchroniser les profils et les étoiles entre plusieurs appareils.</p>"
-        "<p><a class=\"pill ok\" href=\"/acces-anticipe/\">Accès anticipé gratuit</a> "
+        "<p>Le compte parent est gratuit et facultatif. Il sert à sauvegarder les profils de vos enfants (avatar, âge, étoiles, accessoires de Titou) et à les retrouver sur tous vos appareils. Sans compte, tout reste sur cet appareil. Si vous créez un compte plus tard, les profils déjà créés ici y sont ajoutés.</p>"
+        "<p><a class=\"pill ok\" href=\"/#signup\">Créer un compte</a> "
         "<a class=\"pill no\" href=\"/#auth\">Se connecter</a></p>"
         "<h2>Zone parents</h2>"
         "<p>La zone parents permet de gérer les profils, l'âge, et de remettre les étoiles à zéro. Elle est protégée par une petite question, pour éviter les changements accidentels. Ouvrez-la depuis le jeu, une fois un profil choisi.</p>"
-        "<h2>Abonnements</h2>"
-        "<p>Deux formules sont prévues (19&nbsp;€ / mois sans engagement, ou 399&nbsp;€ à vie). Les paiements ne sont pas encore ouverts. Un accès anticipé gratuit est proposé aux bêta testeurs, sur demande et après validation.</p>"
-        '<p><a class="pill no" href="/abonnements/">Voir les abonnements</a></p>'
         "</div>"
     )
 
@@ -281,27 +269,14 @@ def org_graph(seo: dict) -> list:
             "educationalRole": "student",
             "audienceType": "Enfants de 4 à 8 ans et leurs parents",
         },
-        "isAccessibleForFree": False,
-        "offers": [
-            {
-                "@type": "Offer",
-                "name": "Mensuel",
-                "price": "19.00",
-                "priceCurrency": "EUR",
-                "availability": "https://schema.org/PreOrder",
-                "description": "19 € par mois, sans engagement. Paiements bientôt disponibles.",
-                "url": SITE + "/abonnements/",
-            },
-            {
-                "@type": "Offer",
-                "name": "À vie",
-                "price": "399.00",
-                "priceCurrency": "EUR",
-                "availability": "https://schema.org/PreOrder",
-                "description": "399 € en un seul paiement, accès à vie prévu. Paiements bientôt disponibles.",
-                "url": SITE + "/abonnements/",
-            },
-        ],
+        "isAccessibleForFree": True,
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": SITE + "/",
+        },
         "publisher": {"@id": SITE + "/#organization"},
     }
     return [org, website, app]
@@ -470,7 +445,6 @@ def header_footer(current: str) -> tuple[str, str]:
         f'<nav class="site-nav" aria-label="Navigation principale">{links}</nav>'
         '<div class="site-header-actions">'
         + theme_toggle_html()
-        + '<a class="pill gold header-early" href="/acces-anticipe/">Accès anticipé gratuit</a>'
         + '<a class="pill no" href="/#auth">Se connecter</a>'
         + '<a class="pill ok" href="/#play">Jouer</a>'
         + '<button type="button" class="site-nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>'
@@ -563,7 +537,7 @@ def home_explainer_html(seo: dict) -> str:
         '<section class="home-section" aria-labelledby="price-title">'
         f'<h2 id="price-title">{escape(seo["priceTitle"])}</h2>'
         f'<p>{escape(seo["priceText"])}</p>'
-        '<p><a class="pill no" href="/abonnements/">Voir les abonnements</a></p></section>'
+        '<p><a class="pill ok" href="/#play">Jouer maintenant</a></p></section>'
     )
     html += faq_html(seo)
     return html
@@ -576,7 +550,7 @@ def home_prerender(seo: dict) -> str:
         f"{TITOU_MARK}"
         '<div class="title"><h1>Hello Titou</h1><p>L\'anglais en s\'amusant, dès 4 ans</p></div>'
         '<a class="play-btn" href="/#play" aria-label="Jouer">▶</a>'
-        '<a class="pill ok early-access-cta" href="/acces-anticipe/">Accès anticipé gratuit</a>'
+        '<p class="free-note">Gratuit · sans compte · rien à lire</p>'
         '<div class="preview-row"><span>🐶</span><span>🎨</span><span>🍏</span><span>🚒</span><span>🚀</span></div>'
         "</div>"
     )
@@ -787,22 +761,6 @@ def quote(s: str) -> str:
     return q(s, safe="")
 
 
-def plans_html(seo: dict) -> str:
-    return (
-        '<article class="legal-doc"><h1>Abonnements</h1>'
-        "<p>Les abonnements arriveront bientôt (19 € / mois sans engagement, ou 399 € à vie). En attendant, un accès anticipé gratuit est proposé aux bêta testeurs, sur demande et après validation.</p>"
-        '<p><a class="pill ok" href="/acces-anticipe/">Accès anticipé gratuit</a></p>'
-        '<div class="plan-card"><h2>Mensuel</h2><div class="price">19 € <span class="period">/ mois</span></div>'
-        "<p>Sans engagement. Les paiements ne sont pas encore ouverts.</p>"
-        '<a class="pill ok" href="/">S\'abonner — bientôt disponible</a></div>'
-        '<div class="plan-card"><h2>À vie</h2><div class="price">399 € <span class="period">en une fois</span></div>'
-        "<p>Un seul paiement, accès à vie prévu. Les paiements ne sont pas encore ouverts.</p>"
-        '<a class="pill ok" href="/">S\'abonner — bientôt disponible</a></div>'
-        + faq_html(seo)
-        + "</article>"
-    )
-
-
 def contact_form_js(sb_url: str, sb_key: str) -> str:
     return f"""
 (function () {{
@@ -932,7 +890,7 @@ def contact_html() -> str:
         '<div class="contact-page">'
         '<section class="contact-hero"><div class="glow" aria-hidden="true"></div>'
         '<h1>Parlons de Hello <span class="em">Titou.</span></h1>'
-        "<p>Une question sur le jeu, un compte parent, les exercices ou un abonnement&nbsp;? Nous sommes là pour vous accompagner.</p>"
+        "<p>Une question sur le jeu, un compte parent ou les exercices&nbsp;? Nous sommes là pour vous accompagner.</p>"
         "</section>"
         '<nav class="contact-crumb" aria-label="Fil d\'Ariane">'
         '<a href="/">Accueil</a><span aria-hidden="true">›</span>'
@@ -948,6 +906,7 @@ def redirect_page(target: str, title: str) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="refresh" content="0; url={t}" />
+  <meta name="robots" content="noindex,follow" />
   <link rel="canonical" href="{t}" />
   <title>{escape(title)}</title>
   <script>location.replace({json.dumps(target)});</script>
@@ -1014,19 +973,17 @@ def llms_txt(seo: dict, posts: list[dict]) -> str:
         "",
         f"> {seo['lead']}",
         "",
-        "Hello Titou is a web game that helps children aged 4 to 8 hear and learn English through play, with a mascot named Titou. Nothing to read or type: the child listens, taps a picture, and can repeat. Play requires an approved parent account. Free early access is offered to beta testers on request, subject to approval. Planned plans (payments not yet open): €19/month with no commitment, or €399 lifetime.",
+        "Hello Titou is a web game that helps children aged 4 to 8 hear and learn English through play, with a mascot named Titou. Nothing to read or type: the child listens, taps a picture, and can repeat. It is free and can be played straight away without an account. An optional free parent account saves the children's profiles across devices.",
         "",
         "## Pages",
         "",
-        f"- [Accueil]({SITE}/): Présentation du jeu, public, fonctionnement, tarifs prévus et FAQ.",
+        f"- [Accueil]({SITE}/): Présentation du jeu, public, fonctionnement, gratuité et FAQ.",
         f"- [Blog]({SITE}/blog/): Articles pour les parents.",
     ]
     for p in posts:
         lines.append(f"- [{p['title']}]({SITE}/blog/{p['slug']}/): {p['excerpt']}")
     lines += [
-        f"- [Abonnements]({SITE}/abonnements/): Formules prévues (19 € / mois ou 399 € à vie) ; paiements pas encore ouverts ; accès anticipé gratuit pour les bêta testeurs, sur demande.",
-        f"- [Accès anticipé gratuit]({SITE}/acces-anticipe/): Demande de compte bêta testeur, soumise à validation.",
-        f"- [Parents / Aide]({SITE}/aide/): Comment jouer, compte parent, zone parents.",
+        f"- [Parents / Aide]({SITE}/aide/): Comment jouer, compte parent facultatif, zone parents.",
         f"- [Contact]({SITE}/contact/): Formulaire de contact.",
         f"- [Mentions légales]({SITE}/mentions-legales/)",
         f"- [CGV]({SITE}/cgv/)",
@@ -1060,9 +1017,9 @@ def llms_full_txt(seo: dict, posts: list[dict]) -> str:
 ### Méthode
 {how}
 
-Pour jouer, un compte parent validé est nécessaire. Un accès anticipé gratuit est proposé aux bêta testeurs, sur demande et après validation. Une fois connecté, les progrès (étoiles, mots appris) sont synchronisés entre les appareils du compte. D'éventuels progrès déjà enregistrés sur l'appareil sont conservés et peuvent être repris après connexion. La voix des mots et des phrases est en anglais américain. Une consigne en français peut précéder les questions.
+Le jeu est gratuit et se lance sans compte : les profils et les progrès (étoiles, mots appris, accessoires de Titou) restent alors sur l'appareil. Un compte parent, gratuit et facultatif, permet de les sauvegarder et de les retrouver sur d'autres appareils ; les profils déjà créés sur l'appareil y sont ajoutés. La voix des mots et des phrases est en anglais américain. Une consigne en français peut précéder les questions.
 
-### Tarifs
+### Prix
 {seo['priceText']}
 
 ### FAQ
@@ -1073,7 +1030,7 @@ Pour jouer, un compte parent validé est nécessaire. Un accès anticipé gratui
 
 ## In English
 
-Hello Titou is a web-based educational game for children aged 4–8. It helps them hear and learn English through short picture-and-sound games, with a mascot called Titou. Children do not need to read or type. There are three core modes (Discover, Find it, Memory) plus 21 extra mini-games with an age-based progression, and more than 300 themes. American English audio; a French prompt may precede a question. Play requires an approved parent account. Free early access is offered to beta testers on request, subject to approval. Once signed in, progress syncs across the parent's devices; any progress already stored on the device is kept and can be reused after sign-in. Two paid plans are planned but not yet purchasable: €19 per month (no commitment) or €399 lifetime.
+Hello Titou is a web-based educational game for children aged 4–8. It helps them hear and learn English through short picture-and-sound games, with a mascot called Titou. Children do not need to read or type. There are three core modes (Discover, Find it, Memory) plus 21 extra mini-games with an age-based progression, and more than 300 themes. American English audio; a French prompt may precede a question. It is free and playable straight away without an account; profiles and progress are then kept on the device. An optional free parent account saves the children's profiles and syncs them across devices; profiles already created on the device are added to the account.
 
 Official site: {SITE}/
 """
@@ -1110,7 +1067,6 @@ def not_found_page(seo: dict) -> str:
         "<ul>"
         '<li><a href="/">Accueil — Hello Titou</a></li>'
         '<li><a href="/blog/">Blog</a></li>'
-        '<li><a href="/abonnements/">Abonnements</a></li>'
         '<li><a href="/aide/">Parents / Aide</a></li>'
         '<li><a href="/contact/">Contactez-nous</a></li>'
         "</ul></article>"
@@ -1136,139 +1092,6 @@ def not_found_page(seo: dict) -> str:
     html = html.replace('  <meta property="og:url" content="' + SITE + '/" />\n', "")
     return html
 
-
-
-def early_access_form_js(sb_url: str, sb_key: str) -> str:
-    return f"""
-  var SB_URL = {json.dumps(sb_url)};
-  var SB_KEY = {json.dumps(sb_key)};
-  var form = document.getElementById("early-form");
-  if (!form || !window.supabase) return;
-  var sb = window.supabase.createClient(SB_URL, SB_KEY);
-  var btn = document.getElementById("early-submit");
-  var msgBox = document.getElementById("early-msg");
-  var count = document.getElementById("early-count");
-  var consent = document.getElementById("early-consent");
-  function values() {{
-    return {{
-      firstName: (document.getElementById("early-first").value || "").trim(),
-      email: (document.getElementById("early-email").value || "").trim(),
-      children: (document.getElementById("early-children").value || "").trim(),
-      message: (document.getElementById("early-message").value || "").trim(),
-      company: (document.getElementById("early-company").value || "").trim(),
-      consent: !!(consent && consent.checked)
-    }};
-  }}
-  function ready() {{
-    var v = values();
-    return v.firstName.length >= 2 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v.email) && v.consent;
-  }}
-  function show(msg, kind) {{
-    if (!msgBox) return;
-    msgBox.hidden = !msg;
-    msgBox.className = "auth-msg " + (kind || "");
-    msgBox.textContent = msg || "";
-  }}
-  function sync() {{
-    if (count) count.textContent = ((document.getElementById("early-message").value || "").length) + "/1000";
-    if (btn) btn.disabled = !ready();
-  }}
-  ["early-first","early-email","early-children","early-message","early-company"].forEach(function (id) {{
-    var el = document.getElementById(id);
-    if (el) el.addEventListener("input", sync);
-  }});
-  if (consent) consent.addEventListener("change", sync);
-  form.addEventListener("submit", async function (e) {{
-    e.preventDefault();
-    var v = values();
-    if (v.company) {{
-      show("Demande reçue, vous recevrez un email dès validation.", "ok");
-      form.hidden = true;
-      return;
-    }}
-    if (!ready()) {{
-      show("Merci de renseigner votre prénom, un e-mail valide, et d'accepter la politique de confidentialité.", "err");
-      return;
-    }}
-    btn.disabled = true;
-    btn.textContent = "Envoi en cours…";
-    try {{
-      var res = await sb.from("early_access_requests").insert({{
-        first_name: v.firstName,
-        email: v.email,
-        children_info: v.children || null,
-        message: v.message || null,
-        status: "pending"
-      }});
-      if (res.error) throw res.error;
-      show("Demande reçue, vous recevrez un email dès validation.", "ok");
-      form.hidden = true;
-    }} catch (err) {{
-      var raw = (err && (err.message || err.code)) ? String(err.message || err.code) : "";
-      if (/duplicate|unique|23505/i.test(raw)) {{
-        show("Une demande est déjà enregistrée pour cet e-mail. Vous recevrez un e-mail dès validation.", "err");
-      }} else {{
-        show("La demande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.", "err");
-      }}
-      btn.disabled = false;
-      btn.textContent = "Envoyer la demande";
-    }}
-  }});
-  sync();
-"""
-
-
-def early_access_html() -> str:
-    def field(fid, label, typ, placeholder, required, autocomplete, extra=""):
-        req = ' <span class="req">*</span>' if required else ""
-        req_attr = " required" if required else ""
-        return (
-            f'<div><label class="contact-field-label" for="{fid}">{label}{req}</label>'
-            f'<input class="field" id="{fid}" name="{fid}" type="{typ}"{req_attr} '
-            f'placeholder="{placeholder}" autocomplete="{autocomplete}" {extra}/></div>'
-        )
-    form = (
-        '<div class="contact-form-card"><h2>Demander un accès anticipé</h2>'
-        '<p class="contact-form-hint">Cet accès anticipé gratuit est destiné aux <strong>bêta testeurs</strong>. '
-        "Chaque demande est examinée avant validation. Les champs marqués d'un <span class=\"req\">*</span> sont obligatoires.</p>"
-        '<p class="auth-msg" id="early-msg" hidden></p>'
-        '<form id="early-form" class="contact-form" novalidate>'
-        + field("early-first", "Prénom", "text", "Votre prénom", True, "given-name", 'maxlength="80"')
-        + field("early-email", "Adresse e-mail", "email", "votre@email.com", True, "email", 'maxlength="254"')
-        + field("early-children", "Nombre et âges des enfants (facultatif)", "text", "Par exemple : 2 enfants, 5 et 6 ans", False, "off", 'maxlength="400"')
-        + '<div><div class="contact-msg-head"><label class="contact-field-label" for="early-message">'
-        "Message (facultatif)</label>"
-        + '<span class="contact-count" id="early-count">0/1000</span></div>'
-        + '<textarea class="field" id="early-message" name="early-message" rows="5" maxlength="1000" '
-        'placeholder="Une courte précision, si vous le souhaitez…"></textarea></div>'
-        + '<label class="contact-consent"><input type="checkbox" id="early-consent" name="early-consent" />'
-        "<span>J'accepte que mes informations soient utilisées pour traiter cette demande, conformément à la "
-        '<a href="/confidentialite/">politique de confidentialité</a>.</span></label>'
-        + '<input class="contact-hp" id="early-company" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" value="" />'
-        + '<button type="submit" class="contact-submit" id="early-submit" disabled>Envoyer la demande</button>'
-        + "</form></div>"
-    )
-    aside = (
-        '<aside class="contact-aside">'
-        '<div class="contact-info"><div class="hd"><h2>Pour qui ?</h2></div>'
-        "<p>Aux parents qui souhaitent tester Hello Titou avec leurs enfants, en tant que bêta testeurs, avant l'ouverture des abonnements.</p></div>"
-        '<div class="contact-info"><div class="hd"><h2>Comment ça se passe ?</h2></div>'
-        "<p>Vous déposez une demande. Après validation, vous recevez un e-mail pour activer votre compte parent.</p></div>"
-        '<div class="contact-info"><div class="hd"><h2>Abonnements</h2></div>'
-        "<p>Deux formules arriveront bientôt : 19 € par mois, ou 399 € à vie. Les paiements ne sont pas encore ouverts.</p></div>"
-        "</aside>"
-    )
-    return (
-        '<div class="contact-page">'
-        '<section class="contact-hero"><div class="glow" aria-hidden="true"></div>'
-        "<h1>Accès anticipé <span class=\"em\">gratuit.</span></h1>"
-        "<p>Hello Titou s'ouvre progressivement aux bêta testeurs. Déposez une demande : nous l'examinons, puis nous vous écrivons dès validation.</p>"
-        "</section>"
-        '<nav class="contact-crumb" aria-label="Fil d\'Ariane">'
-        '<a href="/">Accueil</a><span aria-hidden="true">›</span>'
-        '<span class="here">Accès anticipé gratuit</span></nav>'
-        '<div class="contact-layout">' + form + aside + "</div></div>"
-    )
 
 
 def extract_sb(index_html: str) -> tuple[str, str]:
@@ -1371,36 +1194,9 @@ def build() -> None:
         extra_js=extra,
     ))
 
-    # Accès anticipé
-    early_meta = seo["pageMeta"]["acces-anticipe"]
-    early_js = (
-        '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js" defer></script>\n'
-        "<script defer>\nwindow.addEventListener('DOMContentLoaded', function () {\n"
-        + early_access_form_js(sb_url, sb_key)
-        + "});\n</script>\n"
-    )
-    write(ROOT / "acces-anticipe" / "index.html", page_shell(
-        seo,
-        title=early_meta["title"],
-        description=early_meta["description"],
-        canonical=SITE + "/acces-anticipe/",
-        current="home",
-        main_html=early_access_html(),
-        jsonld=org_graph(seo) + [breadcrumb_jsonld([("/", "Accueil"), ("/acces-anticipe/", "Accès anticipé gratuit")])],
-        extra_js=early_js,
-    ))
-
-    # Abonnements
-    abo = seo["pageMeta"]["abonnements"]
-    write(ROOT / "abonnements" / "index.html", page_shell(
-        seo,
-        title=abo["title"],
-        description=abo["description"],
-        canonical=SITE + "/abonnements/",
-        current="abonnements",
-        main_html=plans_html(seo),
-        jsonld=org_graph(seo) + [faq_jsonld(seo), breadcrumb_jsonld([("/", "Accueil"), ("/abonnements/", "Abonnements")])],
-    ))
+    # Retired pages: everything is free now, no plans and no early access.
+    write(ROOT / "abonnements" / "index.html", redirect_page(SITE + "/", "Hello Titou"))
+    write(ROOT / "acces-anticipe" / "index.html", redirect_page(SITE + "/", "Hello Titou"))
 
     # Aide
     aide = seo["pageMeta"]["aide"]
@@ -1445,10 +1241,8 @@ def build() -> None:
     for p in posts:
         urls.append((SITE + f"/blog/{p['slug']}/", p.get("date") or TODAY, "0.7"))
     for path, pri in [
-        ("/abonnements/", "0.7"),
         ("/aide/", "0.6"),
         ("/contact/", "0.6"),
-        ("/acces-anticipe/", "0.7"),
         ("/mentions-legales/", "0.3"),
         ("/cgv/", "0.3"),
         ("/cgu/", "0.3"),
