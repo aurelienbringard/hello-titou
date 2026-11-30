@@ -1662,7 +1662,7 @@ a.pill { text-decoration: none; display: inline-flex; align-items: center; justi
   <div class="sr" id="live" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
   <script src="content.js?v=202611211930"></script>
-  <script src="discover-fr.js?v=20261201-2tap"></script>
+  <script src="discover-fr.js?v=20261201-2tap2"></script>
   <script src="games.js?v=20261123-balloons"></script>
   <script src="blog-posts.js?v=20261130-free"></script>
   <script src="seo-content.js?v=20261130-free"></script>
@@ -2688,6 +2688,7 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
     if (line) line.classList.toggle("is-on", discoverFocus === "phrase");
   }
   let discoverSeq = 0;
+  let discoverTapped = false;
   /* Play a pre-recorded clip only; resolve quietly if it is missing (no robot voice for the French lead-ins). */
   function speakClip(text, lang) {
     if (!text) return Promise.resolve(false);
@@ -4060,6 +4061,7 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
     const it = poolFor(currentTheme())[discoverIndex];
     if (!it) return;
     markSeen(it.id);
+    discoverTapped = false;
     setDiscoverFocus("word");
     const chain = intro === true && store.frenchPrompts ? speak(DISCOVER_INTRO, "fr-FR") : Promise.resolve();
     chain.then(function () { return playDiscoverWord(it, "word"); });
@@ -4256,7 +4258,8 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
       const it = poolFor(currentTheme())[discoverIndex];
       if (it) {
         const line = discoverLine(it);
-        const next = (discoverFocus === "word" && line) ? "phrase" : "word";
+        const next = (discoverTapped && discoverFocus === "word" && line) ? "phrase" : "word";
+        discoverTapped = true;
         setDiscoverFocus(next);
         playDiscoverWord(it, next);
       }
