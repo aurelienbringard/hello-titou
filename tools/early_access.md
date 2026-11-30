@@ -1,4 +1,6 @@
-# Accès anticipé gratuit — validation des demandes
+# Accès anticipé gratuit — validation des demandes (retiré)
+
+> **Retiré le 30 novembre 2026.** Hello Titou est désormais gratuit et ouvert à tous : on joue sans compte, et les parents créent eux-mêmes leur compte depuis « Se connecter ». Le site n'envoie plus de demandes et `/acces-anticipe/` redirige vers l'accueil. La table `early_access_requests`, les fonctions SQL et l'Edge Function `early-access-invite` restent en place (données conservées) mais ne sont plus utilisées par le site. Le reste de ce document est archivé.
 
 Les parents demandent un compte bêta depuis [https://hellotitou.fr/acces-anticipe/](https://hellotitou.fr/acces-anticipe/). **Personne n'obtient d'accès gratuit sans validation.** L'administrateur (compte `bringard.aurelien@gmail.com`) et les comptes déjà en `lifetime` / `lifetime_free` conservent leur accès.
 
