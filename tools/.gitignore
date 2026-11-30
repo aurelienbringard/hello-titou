@@ -2,3 +2,7 @@
 .service_role
 .upload_token
 *.key
+__pycache__/
+discover_prompts_*.json
+discover_phrase_untranslated.json
+discover_prompts_review.txt

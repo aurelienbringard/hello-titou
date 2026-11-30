@@ -558,7 +558,8 @@ input { font: inherit; color: var(--text); }
   gap: 12px; padding: 20px; animation: pop 0.4s var(--ease); border: 0.5px solid var(--line);
 }
 .big-card .em { font-size: clamp(80px, 24vw, 160px); line-height: 1; }
-.big-card .word { font-size: clamp(24px, 6vw, 36px); font-weight: 700; letter-spacing: -0.02em; }
+.big-card .word { font-size: clamp(24px, 6vw, 36px); font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.big-card .word.is-on { color: var(--accent, #36d3be); }
 .big-card .word-fr { font-size: 15px; color: var(--text2); font-weight: 500; }
 .big-card-wrap {
   position: relative;
@@ -1520,7 +1521,9 @@ html[data-chrome="site"] #app:has(.article-shell) { max-width: 1120px; }
 .big-card .em.em-4 { font-size: clamp(34px, 9vw, 64px) !important; }
 .mcard .em.em-2 { font-size: 26px !important; } .mcard .em.em-3 { font-size: 19px !important; } .mcard .em.em-4 { font-size: 14px !important; }
 .num-big { font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
-.big-card .word-line { margin-top: 6px; font-size: clamp(16px, 4.2vw, 22px); font-weight: 600; color: var(--accent, #0a84ff); text-align: center; padding: 0 12px; line-height: 1.25; }
+.big-card .word-line { margin-top: 6px; font-size: clamp(16px, 4.2vw, 22px); font-weight: 600; color: color-mix(in srgb, var(--accent, #36d3be) 58%, var(--text2)); text-align: center; padding: 0 12px; line-height: 1.25; }
+.big-card .word-line.is-on { color: var(--accent, #36d3be); }
+.big-card .word-line-fr { margin-top: 2px; font-size: 14px; color: var(--text2); font-weight: 500; text-align: center; padding: 0 12px; line-height: 1.3; }
 .grid.themes .tile.theme, .grid.cats .tile { content-visibility: auto; contain-intrinsic-size: 150px; }
 .grid.themes .tile.theme .lbl { overflow-wrap: anywhere; hyphens: auto; }
 
@@ -1659,7 +1662,7 @@ a.pill { text-decoration: none; display: inline-flex; align-items: center; justi
   <div class="sr" id="live" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
   <script src="content.js?v=202611211930"></script>
-  <script src="discover-fr.js?v=202611211930"></script>
+  <script src="discover-fr.js?v=20261130-2tap"></script>
   <script src="games.js?v=20261123-balloons"></script>
   <script src="blog-posts.js?v=20261130-free"></script>
   <script src="seo-content.js?v=20261130-free"></script>
@@ -2391,8 +2394,14 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
       prefetchUrl(audioUrl(it.en, "en-US")).catch(function () {});
       const frw = discoverFr(it);
       if (frw) prefetchUrl(audioUrl(frw, "fr-FR")).catch(function () {});
-      if (band >= 6 && it.phrase) prefetchUrl(audioUrl(it.phrase, "en-US")).catch(function () {});
-      if (band >= 7 && it.s) prefetchUrl(audioUrl(it.s, "en-US")).catch(function () {});
+      const wlead = discoverWordLead(it);
+      if (wlead) prefetchUrl(audioUrl(wlead, "fr-FR")).catch(function () {});
+      const line = discoverLine(it);
+      if (line) prefetchUrl(audioUrl(line, "en-US")).catch(function () {});
+      const pfr = discoverPhraseFr(it);
+      if (pfr) prefetchUrl(audioUrl(pfr, "fr-FR")).catch(function () {});
+      const plead = discoverPhraseLead(it);
+      if (plead) prefetchUrl(audioUrl(plead, "fr-FR")).catch(function () {});
       if (it.prompt && store.frenchPrompts) prefetchUrl(audioUrl(it.prompt, "fr-FR")).catch(function () {});
     });
   }
@@ -2630,9 +2639,9 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
   }
   /* Text shown + spoken in Discover after the word, by age band */
   function discoverLine(item) {
-    const band = effectiveBand(profile());
-    if (band >= 7 && item.s && item.s !== item.en) return item.s;
-    if (band >= 6 && item.phrase && item.phrase !== item.en) return item.phrase;
+    if (!item) return "";
+    if (item.phrase && item.phrase !== item.en) return item.phrase;
+    if (item.s && item.s !== item.en) return item.s;
     return "";
   }
   function discoverFr(item) {
@@ -2643,25 +2652,70 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
     if (Object.prototype.hasOwnProperty.call(M, raw)) return M[raw];
     return raw;
   }
-  let discoverHeard = {};
-  function resetDiscoverHeard() { discoverHeard = {}; }
-  function playDiscoverWord(item, first) {
-    if (!item) return Promise.resolve();
+  function discoverPhraseFr(item) {
+    if (!item) return "";
+    const M = window.HT_DISCOVER_PHRASE_FR || {};
+    if (item.id && M["#" + item.id]) return M["#" + item.id];
     const line = discoverLine(item);
+    if (line && Object.prototype.hasOwnProperty.call(M, line)) return M[line];
+    return "";
+  }
+  function capFrLead(s) {
+    s = String(s || "").trim();
+    if (!s) return s;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function discoverWordLead(item) {
     const fr = discoverFr(item);
-    const still = function () { return screen === "discover" && poolFor(currentTheme())[discoverIndex] === item; };
-    let chain;
-    if (first && fr) {
-      // EN → FR once → EN last, so the child can repeat the English word.
-      chain = speak(item.en, "en-US")
-        .then(function () { if (fr && still()) return speak(fr, "fr-FR"); })
-        .then(function () { if (still()) return speak(item.en, "en-US"); });
-    } else {
-      chain = speak(item.en, "en-US");
+    if (!fr) return "";
+    return capFrLead(fr) + ", en anglais, se dit";
+  }
+  function discoverPhraseLead(item) {
+    const disp = discoverPhraseFr(item);
+    if (!disp) return "";
+    let mid = String(disp).replace(/[.!?…]+$/g, "").trim();
+    if (!mid) return "";
+    const first = mid.split(/\s+/)[0] || "";
+    const starters = "je tu il elle on nous vous ils elles le la les un une des c'est ce cet cette ça où quoi qui comment pourquoi quand regarde écoute voici voilà bravo merci attention allons allez à qu'est-ce j'entends j'aime j'ai je suis";
+    const low = first.toLowerCase().replace(/[’]/g, "'");
+    if (starters.split(" ").indexOf(low) >= 0 || /^(j'|c'|l'|d'|qu'|s'|n'|m'|t')/i.test(low)) {
+      mid = mid.charAt(0).toLowerCase() + mid.slice(1);
     }
-    return chain.then(function () {
-      if (line && still()) return speak(line, "en-US");
-    });
+    return "Pour dire " + mid + " en anglais, on dit…";
+  }
+  let discoverHeard = {};
+  let discoverFocus = "word";
+  function resetDiscoverHeard() { discoverHeard = {}; discoverFocus = "word"; }
+  function setDiscoverFocus(which) {
+    discoverFocus = which === "phrase" ? "phrase" : "word";
+    const word = document.querySelector(".big-card .word");
+    const line = document.querySelector(".big-card .word-line");
+    if (word) word.classList.toggle("is-on", discoverFocus === "word");
+    if (line) line.classList.toggle("is-on", discoverFocus === "phrase");
+  }
+  let discoverSeq = 0;
+  /* Play a pre-recorded clip only; resolve quietly if it is missing (no robot voice for the French lead-ins). */
+  function speakClip(text, lang) {
+    if (!text) return Promise.resolve(false);
+    const url = audioUrl(text, lang);
+    return prefetchUrl(url).then(function () {
+      $live.textContent = text;
+      stopSound();
+      return playUrl(url, filePlayRate(lang)).then(function () { return true; });
+    }).catch(function () { return false; });
+  }
+  function discoverPause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function playDiscoverWord(item, which) {
+    if (!item) return Promise.resolve();
+    const seq = ++discoverSeq;
+    const line = discoverLine(item);
+    const still = function () { return seq === discoverSeq && screen === "discover" && poolFor(currentTheme())[discoverIndex] === item; };
+    const useFr = store.frenchPrompts;
+    const isPhrase = which === "phrase" && !!line;
+    const lead = useFr ? (isPhrase ? discoverPhraseLead(item) : discoverWordLead(item)) : "";
+    const target = isPhrase ? line : item.en;
+    const chain = lead ? speakClip(lead, "fr-FR").then(function (played) { if (played && still()) return discoverPause(220); }) : Promise.resolve();
+    return chain.then(function () { if (still()) return speak(target, "en-US"); });
   }
   function makeWordQuestion(theme, n, mode) {
     const items = poolFor(theme);
@@ -3715,13 +3769,17 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
     items.forEach(function (_, i) { dots += '<i class="' + (i === discoverIndex ? "on" : (i < discoverIndex ? "done" : "")) + '"></i>'; });
     dots += "</div>";
     const frWord = discoverFr(it);
+    const line = discoverLine(it);
+    const lineFr = discoverPhraseFr(it);
+    const wordOn = discoverFocus !== "phrase" || !line;
     return '<div class="screen" data-screen="discover">' + topbar({ back: "modes" }) +
       '<div class="discover-wrap">' +
       '<div class="big-card-wrap">' +
       '<button type="button" class="big-card" data-act="say-word">' + itemVisual(it, true) +
-      '<div class="word">' + escapeHtml(it.en) + "</div>" +
+      '<div class="word' + (wordOn ? " is-on" : "") + '">' + escapeHtml(it.en) + "</div>" +
       (frWord ? '<div class="word-fr">' + escapeHtml(frWord) + "</div>" : "") +
-      (discoverLine(it) ? '<div class="word-line">' + escapeHtml(discoverLine(it)) + "</div>" : "") + "</button>" +
+      (line ? '<div class="word-line' + (wordOn ? "" : " is-on") + '">' + escapeHtml(line) + "</div>" : "") +
+      (line && lineFr ? '<div class="word-line-fr">' + escapeHtml(lineFr) + "</div>" : "") + "</button>" +
       '<button type="button" class="fr-flag-btn" data-act="say-fr" aria-label="Écouter le mot en français">🇫🇷</button>' +
       "</div>" +
       '<div class="nav-row">' +
@@ -4008,10 +4066,9 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
     const it = poolFor(currentTheme())[discoverIndex];
     if (!it) return;
     markSeen(it.id);
-    const first = !discoverHeard[it.id];
-    if (first) discoverHeard[it.id] = true;
+    setDiscoverFocus("word");
     const chain = intro === true && store.frenchPrompts ? speak(DISCOVER_INTRO, "fr-FR") : Promise.resolve();
-    chain.then(function () { return playDiscoverWord(it, first); });
+    chain.then(function () { return playDiscoverWord(it, "word"); });
   }
   function celebrateRound() {
     if (window.HT_GAMES) { HT_GAMES.finishCore("listen", HT_GAMES.starsFor(quiz.first || 0, quiz.total), "quiz", hubReturn || "modes"); render(); return; }
@@ -4192,20 +4249,22 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
       discoverIndex = 0; go("discover");
       setTimeout(function () { afterDiscoverShown(true); }, 280); return;
     }
-    if (act === "prev") { discoverIndex--; go("discover"); setTimeout(function () { afterDiscoverShown(false); }, 180); return; }
-    if (act === "next") { discoverIndex++; go("discover"); setTimeout(function () { afterDiscoverShown(false); }, 180); return; }
+    if (act === "prev") { discoverIndex--; discoverFocus = "word"; discoverSeq++; go("discover"); setTimeout(function () { afterDiscoverShown(false); }, 180); return; }
+    if (act === "next") { discoverIndex++; discoverFocus = "word"; discoverSeq++; go("discover"); setTimeout(function () { afterDiscoverShown(false); }, 180); return; }
     if (act === "say-fr") {
       const it = poolFor(currentTheme())[discoverIndex];
       const fr = discoverFr(it);
+      discoverSeq++;
       if (fr) speak(fr, "fr-FR");
       return;
     }
     if (act === "say-word") {
       const it = poolFor(currentTheme())[discoverIndex];
       if (it) {
-        const first = !discoverHeard[it.id];
-        if (first) discoverHeard[it.id] = true;
-        playDiscoverWord(it, first);
+        const line = discoverLine(it);
+        const next = (discoverFocus === "word" && line) ? "phrase" : "word";
+        setDiscoverFocus(next);
+        playDiscoverWord(it, next);
       }
       return;
     }
@@ -4393,6 +4452,10 @@ const THEME_LIST = (window.HT_CONTENT && window.HT_CONTENT.themes) || [];
     showQuiz: function (level, age) { seedDemo(level || 1, age || 6); startQuiz(); },
     openTheme: function (id, age, level) { seedDemo(level || 1, age || 6); themeId = id; categoryId = THEMES[id].cat; go("modes"); },
     discoverFr: discoverFr,
+    discoverPhraseFr: discoverPhraseFr,
+    discoverWordLead: discoverWordLead,
+    discoverPhraseLead: discoverPhraseLead,
+    discoverLine: discoverLine,
     playDiscoverWord: playDiscoverWord,
     openDiscover: function (id, age) { seedDemo(1, age || 6); themeId = id; categoryId = THEMES[id].cat; resetDiscoverHeard(); discoverIndex = 0; go("discover"); setTimeout(function () { afterDiscoverShown(true); }, 200); },
     poolFor: function (id) { return poolFor(THEMES[id]).map(function (it) { return it.id; }); },
