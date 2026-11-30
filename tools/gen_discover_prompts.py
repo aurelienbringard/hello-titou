@@ -17,7 +17,7 @@ CANDIDATES = [
 OUT = next((p for p in CANDIDATES if p.exists()), CANDIDATES[1])
 OUT.mkdir(parents=True, exist_ok=True)
 
-todo = json.load(open(ROOT / "discover_prompts_todo.json"))
+todo = json.load(open(os.environ.get("TODO", str(ROOT / "discover_prompts_todo.json"))))
 missing = json.load(open(os.environ.get("MISSING", str(ROOT / "discover_prompts_missing.json"))))
 # only generate listed missing that we have text for
 need = []
@@ -68,4 +68,4 @@ async def main():
 
 asyncio.run(main())
 print("finished; generated_ok", done - len(failed), "failed", len(failed), failed[:20], flush=True)
-json.dump(failed, open(ROOT / "discover_prompts_gen_failed.json", "w"))
+json.dump(failed, open(os.environ.get("FAILED", str(ROOT / "discover_prompts_gen_failed.json")), "w"))
