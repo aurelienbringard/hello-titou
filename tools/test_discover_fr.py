@@ -1,4 +1,4 @@
-"""Découvrir French audio + default-unlock screenshots (desktop + mobile)."""
+"""Découvrir two-tap French prompts (desktop + mobile) + default-unlock checks."""
 import os, time, re
 from playwright.sync_api import sync_playwright
 
@@ -40,6 +40,19 @@ def open_fresh(pg, age=5):
     pg.evaluate("() => { if (window.__englishStars) __englishStars.unlockAudio(); }")
     hook_audio(pg)
 
+def wait_plays(pg, pred, timeout=14):
+    deadline = time.time() + timeout
+    got = []
+    while time.time() < deadline:
+        got = plays(pg)
+        if pred(got):
+            return got
+        pg.wait_for_timeout(250)
+    return got
+
+def is_fr(n): return n.startswith("fr-")
+def is_en(n): return n.startswith("en-")
+
 def run(pw, name, vp, mobile):
     browser = pw.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"])
     ctx = browser.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile, device_scale_factor=2 if mobile else 1)
@@ -54,88 +67,136 @@ def run(pw, name, vp, mobile):
     pg.goto(BASE, wait_until="networkidle")
     open_fresh(pg, 5)
 
-    # --- Discover ---
+    # --- Discover: pets / dog, two-tap ---
     reset_plays(pg)
     pg.evaluate("() => __englishStars.openDiscover('pets', 5)")
     pg.wait_for_selector(".fr-flag-btn")
-    # Wait for intro + EN + FR + EN (intro is a long sentence).
-    deadline = time.time() + 14
-    first_plays = []
-    while time.time() < deadline:
-        first_plays = plays(pg)
-        frs = [x for x in first_plays if x.startswith("fr-") and "appuie-sur-l-image" not in x]
-        ens = [x for x in first_plays if x.startswith("en-")]
-        if frs and len(ens) >= 2:
-            break
-        pg.wait_for_timeout(300)
-    geo = pg.evaluate("""() => {
-      const wrap = document.querySelector('.big-card-wrap');
+    first_plays = wait_plays(pg, lambda p: any(is_fr(x) and "appuie-sur-l-image" not in x for x in p) and any(is_en(x) for x in p))
+    item = pg.evaluate("""() => {
+      const word = document.querySelector('.big-card .word');
+      const fr = document.querySelector('.word-fr');
+      const line = document.querySelector('.word-line');
+      const lineFr = document.querySelector('.word-line-fr');
       const btn = document.querySelector('.fr-flag-btn');
-      const card = document.querySelector('.big-card');
+      const wrap = document.querySelector('.big-card-wrap');
       const wr = wrap.getBoundingClientRect(), br = btn.getBoundingClientRect();
       const overflow = br.right > wr.right + 2 || br.left < wr.left - 2 || br.top < wr.top - 2 || br.bottom > wr.bottom + 2;
       const offscreen = br.right > window.innerWidth + 1 || br.left < -1 || br.bottom > window.innerHeight + 1 || br.top < -1;
       return {
+        en: word && word.textContent,
+        wordOn: word && word.classList.contains('is-on'),
+        fr: fr && fr.textContent,
+        line: line && line.textContent,
+        lineOn: line && line.classList.contains('is-on'),
+        lineFr: lineFr && lineFr.textContent,
         aria: btn.getAttribute('aria-label'),
         overflow, offscreen,
-        btn: {w: Math.round(br.width), h: Math.round(br.height), top: Math.round(br.top), right: Math.round(window.innerWidth-br.right)},
-        fr: document.querySelector('.word-fr') && document.querySelector('.word-fr').textContent,
-        en: document.querySelector('.big-card .word') && document.querySelector('.big-card .word').textContent,
-        spoken: __englishStars.discoverFr(window.__englishStars.getState && null) || null
+        btn: {w: Math.round(br.width), h: Math.round(br.height)}
       };
     }""")
-    # discoverFr of current item
-    geo["spoken"] = pg.evaluate("() => { const s = __englishStars; return s.discoverFr ? s.discoverFr : null; }")
-    item = pg.evaluate("""() => {
+    leads = pg.evaluate("""() => {
       const h = __englishStars;
-      // reopen is messy; read DOM + helper via current theme pets first item after openDiscover
-      const frLabel = document.querySelector('.word-fr') && document.querySelector('.word-fr').textContent;
-      return {en: document.querySelector('.big-card .word').textContent, fr: frLabel, aria: document.querySelector('.fr-flag-btn').getAttribute('aria-label')};
+      const it = {id:'dog', en:'dog', fr:'chien', phrase:'I see a dog'};
+      // use current item from DOM + helpers
+      return {
+        wordLead: h.discoverWordLead && h.discoverFr ? null : null
+      };
     }""")
-    pg.screenshot(path=SHOTS + "discover-fr-%s.png" % name)
-    print(name, "discover item", item, "geo", {k: geo[k] for k in ("aria","overflow","offscreen","btn","fr","en")})
+    leads = pg.evaluate("""() => {
+      const h = __englishStars;
+      // current discover item is first of pets after openDiscover
+      const theme = window.HT_CONTENT.themes.find(t => t.id === 'pets');
+      const it = theme.items[0];
+      return {
+        fr: h.discoverFr(it),
+        wordLead: h.discoverWordLead(it),
+        phraseFr: h.discoverPhraseFr(it),
+        phraseLead: h.discoverPhraseLead(it),
+        line: h.discoverLine(it)
+      };
+    }""")
+    pg.screenshot(path=SHOTS + "discover-2tap-%s-word.png" % name)
+    print(name, "item", item)
+    print(name, "leads", leads)
     print(name, "first plays", first_plays)
 
-    # Flag click: French only, must not start English of the word as a new chain
+    assert item["aria"] == "Écouter le mot en français", item
+    assert item["overflow"] is False, item
+    assert item["offscreen"] is False, item
+    assert item["btn"]["w"] >= 44 and item["btn"]["h"] >= 44, item
+    assert item["fr"] and item["fr"] != item["en"]
+    assert item["wordOn"] is True, "word should be highlighted on first show: %s" % item
+    assert item["line"], "phrase should be visible for all ages: %s" % item
+    assert item["lineFr"], "French phrase should be on the card: %s" % item
+    assert item["lineOn"] is False
+    assert leads["wordLead"].endswith("se dit"), leads
+    assert leads["phraseLead"].startswith("Pour dire ") and "on dit" in leads["phraseLead"], leads
+
+    # first sequence: intro (optional) + FR word lead + EN word. No English phrase yet.
+    assert any(is_fr(x) for x in first_plays), first_plays
+    assert any(is_en(x) for x in first_plays), first_plays
+    assert is_en(first_plays[-1]), "last clip on first show should be the English word: %s" % first_plays
+    # should include the word lead slug fragment
+    assert any("en-anglais-se-dit" in x for x in first_plays), first_plays
+
+    # Flag: French word only
     reset_plays(pg)
     pg.locator(".fr-flag-btn").click()
     pg.wait_for_timeout(1800)
     flag_plays = plays(pg)
-    pg.screenshot(path=SHOTS + "discover-fr-%s-flag.png" % name)
+    pg.screenshot(path=SHOTS + "discover-2tap-%s-flag.png" % name)
     print(name, "flag plays", flag_plays)
-
-    # Later tap on the card: English only (no French, except if phrase)
-    reset_plays(pg)
-    pg.locator(".big-card").click()
-    pg.wait_for_timeout(1800)
-    later = plays(pg)
-    print(name, "later card plays", later)
-
-    # overflow / aria assertions
-    assert item["aria"] == "Écouter le mot en français", item
-    assert geo["overflow"] is False, geo
-    assert geo["offscreen"] is False, geo
-    assert geo["btn"]["w"] >= 44 and geo["btn"]["h"] >= 44, geo
-    assert item["fr"] and item["fr"] != item["en"]
-
-    # first sequence should include a French clip and English
-    def is_fr(n): return n.startswith("fr-")
-    def is_en(n): return n.startswith("en-")
-    frs = [x for x in first_plays if is_fr(x)]
-    ens = [x for x in first_plays if is_en(x)]
-    assert frs, "expected French audio on first show, got %s" % first_plays
-    assert ens, "expected English audio on first show, got %s" % first_plays
-    # last content word should be English (intro is first French; then EN FR EN)
-    # The last play should be English (word or phrase)
-    assert is_en(first_plays[-1]), "last first-play clip should be English: %s" % first_plays
-
-    # flag: only French (maybe one clip)
     assert flag_plays, "flag should play French audio"
     assert all(is_fr(x) for x in flag_plays), "flag triggered non-French audio: %s" % flag_plays
+    assert not any("en-anglais-se-dit" in x or "pour-dire" in x for x in flag_plays), flag_plays
 
-    # later tap: English only
-    assert later, "later tap should play English"
-    assert all(is_en(x) for x in later), "later tap played French: %s" % later
+    # First card tap: French phrase lead + English phrase, highlight phrase
+    reset_plays(pg)
+    pg.locator(".big-card").click()
+    phrase_plays = wait_plays(pg, lambda p: any(is_en(x) for x in p) and any("pour-dire" in x or is_fr(x) for x in p), timeout=12)
+    state = pg.evaluate("""() => ({
+      wordOn: document.querySelector('.big-card .word').classList.contains('is-on'),
+      lineOn: document.querySelector('.word-line').classList.contains('is-on'),
+      line: document.querySelector('.word-line').textContent,
+      lineFr: document.querySelector('.word-line-fr').textContent
+    })""")
+    pg.screenshot(path=SHOTS + "discover-2tap-%s-phrase.png" % name)
+    print(name, "phrase plays", phrase_plays, "state", state)
+    assert state["wordOn"] is False and state["lineOn"] is True, state
+    assert any(is_fr(x) for x in phrase_plays), phrase_plays
+    assert any("pour-dire" in x for x in phrase_plays), phrase_plays
+    assert is_en(phrase_plays[-1]), phrase_plays
+
+    # Second card tap: back to word lead + English word
+    reset_plays(pg)
+    pg.locator(".big-card").click()
+    word2 = wait_plays(pg, lambda p: any(is_en(x) for x in p), timeout=10)
+    state2 = pg.evaluate("""() => ({
+      wordOn: document.querySelector('.big-card .word').classList.contains('is-on'),
+      lineOn: document.querySelector('.word-line').classList.contains('is-on')
+    })""")
+    print(name, "word2 plays", word2, "state", state2)
+    assert state2["wordOn"] is True and state2["lineOn"] is False, state2
+    assert any("en-anglais-se-dit" in x for x in word2), word2
+    assert is_en(word2[-1]), word2
+
+    # Rescue pups theme (Pepper) — phrase translation on card
+    reset_plays(pg)
+    pg.evaluate("() => __englishStars.openDiscover('pups-team', 5)")
+    pg.wait_for_selector(".fr-flag-btn")
+    wait_plays(pg, lambda p: any(is_en(x) for x in p), timeout=12)
+    pups = pg.evaluate("""() => ({
+      en: document.querySelector('.big-card .word').textContent,
+      fr: document.querySelector('.word-fr') && document.querySelector('.word-fr').textContent,
+      line: document.querySelector('.word-line') && document.querySelector('.word-line').textContent,
+      lineFr: document.querySelector('.word-line-fr') && document.querySelector('.word-line-fr').textContent
+    })""")
+    pg.screenshot(path=SHOTS + "discover-2tap-%s-pups.png" % name)
+    print(name, "pups", pups)
+    assert pups["en"] == "firefighter", pups
+    assert pups["fr"] == "le pompier", pups
+    assert "Pepper" in (pups["line"] or ""), pups
+    assert "Pepper" in (pups["lineFr"] or "") and "pompier" in (pups["lineFr"] or ""), pups
 
     # --- Unlock hubs ---
     for age in (4, 6, 8):

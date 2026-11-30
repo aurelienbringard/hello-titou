@@ -6,7 +6,18 @@ import json, re, unicodedata, collections
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-CONTENT = json.load(open(ROOT / "content.json"))
+
+def load_content():
+    p = ROOT / "content.json"
+    if p.exists():
+        return json.load(open(p, encoding="utf-8"))
+    s = (ROOT.parent / "content.js").read_text(encoding="utf-8")
+    raw = s[s.find("{"):]
+    if raw.rstrip().endswith(";"):
+        raw = raw.rstrip()[:-1]
+    return json.loads(raw)
+
+CONTENT = load_content()
 
 def words(s: str) -> set[str]:
     return {w for w in s.split() if w}
