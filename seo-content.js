@@ -4,23 +4,16 @@ window.HT_SEO = {
   name: "Hello Titou",
   tagline: "L'anglais en s'amusant, dès 4 ans",
   titleHome: "Hello Titou — L'anglais en s'amusant, dès 4 ans",
-  descriptionHome: "Hello Titou est un jeu web d'anglais pour les enfants de 4 à 8 ans : on écoute, on touche une image, on répète. Rien à lire. Accès anticipé gratuit pour les bêta testeurs, sur demande et après validation. Abonnements prévus : 19 € par mois ou 399 € à vie.",
+  descriptionHome: "Hello Titou est un jeu web d'anglais pour les enfants de 4 à 8 ans : on écoute, on touche une image, on répète. Rien à lire. Gratuit, sans compte : on joue tout de suite.",
   ogImage: "https://hyfvwxfgsmuyekfxucot.supabase.co/storage/v1/object/public/blog/seo/og-home.webp",
   ogImageAlt: "Hello Titou — L'anglais en s'amusant, dès 4 ans",
   locale: "fr_FR",
   inLanguage: "fr-FR",
   author: "L'équipe Hello Titou",
-  prices: {
-    monthly: 19,
-    lifetime: 399,
-    paymentsOpen: false,
-    monthlyLabel: "19 € par mois, sans engagement",
-    lifetimeLabel: "399 € à vie, en un seul paiement"
-  },
-  lead: "Hello Titou est un jeu éducatif en ligne qui aide les enfants de 4 à 8 ans à entendre et apprendre l'anglais en s'amusant, avec la mascotte Titou. L'enfant n'a rien à lire ni à taper : on écoute, on touche une image, on répète. Un accès anticipé gratuit est proposé aux bêta testeurs, sur demande et après validation. Pour jouer, un compte parent validé est nécessaire. Deux formules d'abonnement sont prévues (19 € par mois sans engagement, ou 399 € à vie), mais les paiements ne sont pas encore ouverts.",
+  lead: "Hello Titou est un jeu éducatif en ligne qui aide les enfants de 4 à 8 ans à entendre et apprendre l'anglais en s'amusant, avec la mascotte Titou. L'enfant n'a rien à lire ni à taper : on écoute, on touche une image, on répète. Le jeu est gratuit et se lance sans compte. Un compte parent, gratuit lui aussi et facultatif, permet de sauvegarder les profils des enfants sur plusieurs appareils.",
   aboutTitle: "Qu'est-ce que Hello Titou ?",
   aboutParagraphs: [
-    "Hello Titou est un jeu web conçu pour les parents qui veulent faire entendre l'anglais à la maison, sans pression et sans cahier. Après connexion à un compte parent validé, l'enfant choisit une mascotte, un âge (de 4 à 8 ans) et, s'il le souhaite, un prénom, puis une catégorie et un thème.",
+    "Hello Titou est un jeu web conçu pour les parents qui veulent faire entendre l'anglais à la maison, sans pression et sans cahier. On lance une partie en un appui, sans compte : l'enfant choisit une mascotte, un âge (de 4 à 8 ans) et, s'il le souhaite, un prénom, puis une catégorie et un thème.",
     "Le contenu s'appuie sur plus de 300 thèmes, répartis en de nombreuses catégories (animaux, nature, métiers, vie quotidienne…). La voix des mots et des phrases est en anglais américain. Une consigne en français peut précéder les questions, pour que l'enfant comprenne quoi faire."
   ],
   howTitle: "Comment ça marche ?",
@@ -33,7 +26,7 @@ window.HT_SEO = {
   agesTitle: "Pour quel âge ?",
   agesText: "Hello Titou s'adresse aux enfants de 4 à 8 ans. À 4–5 ans, les activités restent sur des mots simples et des images, avec peu de choix. Vers 6 ans, les groupes de mots s'allongent un peu. À 7–8 ans, l'enfant entend des phrases utiles et accède à davantage de jeux. Dans chaque thème, les mots vont du plus facile au plus difficile, selon l'âge et la progression.",
   priceTitle: "Combien ça coûte ?",
-  priceText: "Un accès anticipé gratuit est proposé aux bêta testeurs, sur demande et après validation. Deux formules d'abonnement arriveront ensuite : 19 € par mois, sans engagement, ou 399 € à vie en un seul paiement. Les boutons « S'abonner » affichent un message d'attente : aucune commande ni aucun prélèvement ne peut être réalisé aujourd'hui.",
+  priceText: "Hello Titou est gratuit. Pas besoin de compte pour jouer : on appuie sur ▶ et c'est parti. Le compte parent, gratuit et facultatif, sert seulement à sauvegarder les profils des enfants et à les retrouver sur un autre appareil.",
   faqTitle: "Questions fréquentes des parents",
   faq: [
     {
@@ -50,15 +43,15 @@ window.HT_SEO = {
     },
     {
       q: "Comment fonctionne le jeu ?",
-      a: "Pour jouer, un compte parent validé est nécessaire (accès anticipé gratuit pour les bêta testeurs, sur demande et après validation). Une fois connecté, on choisit un profil (mascotte, âge, prénom facultatif), une catégorie et un thème, puis un mini-jeu : Découvrir, Trouve ou Mémoire. Il existe aussi 21 « Jeux de Titou », débloqués progressivement. Les progrès (étoiles, mots appris) sont synchronisés entre les appareils du compte parent. D'éventuels progrès déjà enregistrés sur l'appareil sont conservés et peuvent être repris après connexion."
+      a: "Sur l'accueil, on touche ▶, sans compte. On choisit un profil (mascotte, âge, prénom facultatif), une catégorie et un thème, puis un mini-jeu : Découvrir, Trouve ou Mémoire. Il existe aussi 21 « Jeux de Titou », débloqués progressivement. Les progrès (étoiles, mots appris, accessoires de Titou) restent sur l'appareil ; avec un compte parent, ils sont sauvegardés et retrouvés sur vos autres appareils."
     },
     {
       q: "Est-ce payant ?",
-      a: "Les abonnements — 19 € par mois sans engagement, ou 399 € à vie — arriveront bientôt ; les paiements ne sont pas encore ouverts. En attendant, un accès anticipé gratuit est proposé aux bêta testeurs, sur demande et après validation. Aucun prélèvement n'est possible aujourd'hui."
+      a: "Non, Hello Titou est gratuit. Il n'y a rien à payer et aucune carte bancaire n'est demandée."
     },
     {
       q: "Faut-il créer un compte ?",
-      a: "Oui : le jeu est réservé aux comptes parents validés. Pour obtenir un accès anticipé gratuit en tant que bêta testeur, déposez une demande depuis le bouton « Accès anticipé gratuit ». Après validation, vous recevez un e-mail pour activer votre compte, jouer et synchroniser les profils et les étoiles entre plusieurs appareils. Il n'est plus possible de jouer sans compte."
+      a: "Non, on peut jouer sans compte : les profils et les étoiles restent alors sur l'appareil. Un compte parent, gratuit, permet de sauvegarder les profils des enfants et de les retrouver sur un autre téléphone, une tablette ou un ordinateur. Il se crée en quelques secondes avec un e-mail et un mot de passe, depuis « Se connecter ». Les profils déjà créés sur l'appareil sont ajoutés au compte."
     },
     {
       q: "Hello Titou remplace-t-il un cours d'anglais ?",
@@ -72,19 +65,11 @@ window.HT_SEO = {
     },
     contact: {
       title: "Contactez-nous — Hello Titou",
-      description: "Une question sur Hello Titou, un compte parent, les exercices ou un futur abonnement ? Écrivez à l'équipe : nous vous répondons sous 24 à 48 h ouvrées."
-    },
-    "acces-anticipe": {
-      title: "Accès anticipé gratuit — Hello Titou",
-      description: "Demandez un accès anticipé gratuit à Hello Titou pour tester le jeu en tant que bêta testeur. Chaque demande est examinée avant validation."
-    },
-    abonnements: {
-      title: "Abonnements — Hello Titou",
-      description: "Formules prévues pour Hello Titou : 19 € par mois sans engagement, ou 399 € à vie. Les paiements ne sont pas encore ouverts. Un accès anticipé gratuit est proposé aux bêta testeurs, sur demande et après validation."
+      description: "Une question sur Hello Titou, un compte parent ou les exercices ? Écrivez à l'équipe : nous vous répondons sous 24 à 48 h ouvrées."
     },
     aide: {
       title: "Parents / Aide — Hello Titou",
-      description: "Comment jouer à Hello Titou, créer un profil, demander un accès anticipé gratuit et comprendre les futures offres d'abonnement."
+      description: "Comment jouer gratuitement à Hello Titou, créer un profil enfant, et à quoi sert le compte parent facultatif."
     },
     "mentions-legales": {
       title: "Mentions légales — Hello Titou",
@@ -92,7 +77,7 @@ window.HT_SEO = {
     },
     cgv: {
       title: "Conditions générales de vente — Hello Titou",
-      description: "Conditions générales de vente des futures offres d'abonnement Hello Titou (19 € / mois ou 399 € à vie). Les paiements ne sont pas encore ouverts."
+      description: "Conditions générales de vente de Hello Titou : le jeu est gratuit, aucune vente n'est réalisée sur le site."
     },
     cgu: {
       title: "Conditions générales d'utilisation — Hello Titou",
