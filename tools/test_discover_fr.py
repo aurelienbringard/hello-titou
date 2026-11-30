@@ -34,8 +34,8 @@ def reset_plays(pg):
 
 def open_fresh(pg, age=5):
     pg.evaluate("() => localStorage.clear()")
-    pg.reload(wait_until="networkidle")
-    pg.wait_for_timeout(400)
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(2500)
     pg.mouse.click(5, 5)
     pg.evaluate("() => { if (window.__englishStars) __englishStars.unlockAudio(); }")
     hook_audio(pg)
@@ -64,7 +64,8 @@ def run(pw, name, vp, mobile):
             bad_audio.append((r.status, r.url.rsplit("/", 1)[-1]))
     pg.on("response", on_resp)
 
-    pg.goto(BASE, wait_until="networkidle")
+    pg.goto(BASE, wait_until="load")
+    pg.wait_for_timeout(2000)
     open_fresh(pg, 5)
 
     # --- Discover: pets / dog, two-tap ---
@@ -150,7 +151,14 @@ def run(pw, name, vp, mobile):
     assert all(is_fr(x) for x in flag_plays), "flag triggered non-French audio: %s" % flag_plays
     assert not any("en-anglais-se-dit" in x or "pour-dire" in x for x in flag_plays), flag_plays
 
-    # First card tap: French phrase lead + English phrase, highlight phrase
+    # Tap 1 (after auto-play): French word lead + English word again
+    reset_plays(pg)
+    pg.locator(".big-card").click()
+    tap1 = wait_plays(pg, lambda p: any(is_en(x) for x in p), timeout=10)
+    print(name, "tap1 plays", tap1)
+    assert any("en-anglais-se-dit" in x for x in tap1) and is_en(tap1[-1]) and not any("pour-dire" in x for x in tap1), tap1
+
+    # Tap 2: French phrase lead + English phrase, highlight phrase
     reset_plays(pg)
     pg.locator(".big-card").click()
     phrase_plays = wait_plays(pg, lambda p: any(is_en(x) for x in p) and any("pour-dire" in x or is_fr(x) for x in p), timeout=12)
@@ -179,6 +187,33 @@ def run(pw, name, vp, mobile):
     assert state2["wordOn"] is True and state2["lineOn"] is False, state2
     assert any("en-anglais-se-dit" in x for x in word2), word2
     assert is_en(word2[-1]), word2
+
+    # Tap to phrase, then next card: must reset to step 1 (word)
+    pg.locator(".big-card").click()
+    wait_plays(pg, lambda p: any("pour-dire" in x for x in p), timeout=10)
+    reset_plays(pg)
+    first_en = pg.evaluate("() => document.querySelector('.big-card .word').textContent")
+    pg.locator('[data-act="next"]').first.click()
+    nxt = wait_plays(pg, lambda p: any(is_en(x) for x in p), timeout=12)
+    state3 = pg.evaluate("""() => ({
+      en: document.querySelector('.big-card .word').textContent,
+      wordOn: document.querySelector('.big-card .word').classList.contains('is-on'),
+      lineOn: document.querySelector('.word-line').classList.contains('is-on')
+    })""")
+    pg.screenshot(path=SHOTS + "discover-2tap-%s-next.png" % name)
+    print(name, "next plays", nxt, "state", state3)
+    assert state3["en"] != first_en and state3["wordOn"] is True and state3["lineOn"] is False, state3
+    assert any("en-anglais-se-dit" in x for x in nxt) and not any("pour-dire" in x for x in nxt), nxt
+    reset_plays(pg)
+    pg.locator(".big-card").click()
+    nxt2 = wait_plays(pg, lambda p: any(is_en(x) for x in p), timeout=12)
+    print(name, "next card tap1", nxt2)
+    assert any("en-anglais-se-dit" in x for x in nxt2) and not any("pour-dire" in x for x in nxt2), "tap 1 on new card should be the word: %s" % nxt2
+    reset_plays(pg)
+    pg.locator(".big-card").click()
+    nxt3 = wait_plays(pg, lambda p: any(is_en(x) for x in p), timeout=12)
+    print(name, "next card tap2", nxt3)
+    assert any("pour-dire" in x for x in nxt3), nxt3
 
     # Rescue pups theme (Pepper) — phrase translation on card
     reset_plays(pg)
