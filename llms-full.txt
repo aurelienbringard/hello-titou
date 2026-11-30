@@ -15,7 +15,7 @@ Hello Titou s'adresse aux enfants de 4 à 8 ans. À 4–5 ans, les activités re
 Le jeu est gratuit et se lance sans compte : les profils et les progrès (étoiles, mots appris, accessoires de Titou) restent alors sur l'appareil. Un compte parent, gratuit et facultatif, permet de les sauvegarder et de les retrouver sur d'autres appareils ; les profils déjà créés sur l'appareil y sont ajoutés. La voix des mots et des phrases est en anglais américain. Une consigne en français peut précéder les questions.
 
 ### Prix
-Hello Titou est gratuit. Pas besoin de compte pour jouer : on appuie sur ▶ et c'est parti. Le compte parent, gratuit et facultatif, sert seulement à sauvegarder les profils des enfants et à les retrouver sur un autre appareil.
+Hello Titou est gratuit. Pas besoin de compte pour jouer : on appuie sur ▶ et c'est parti. Créez un compte parent gratuit (facultatif) pour garder les profils et la progression de vos enfants — étoiles, jeux débloqués, accessoires de Titou — même si vous changez d'appareil ou videz le navigateur.
 
 ### FAQ
 Q: Qu'est-ce que Hello Titou ?
@@ -34,7 +34,7 @@ Q: Est-ce payant ?
 A: Non, Hello Titou est gratuit. Il n'y a rien à payer et aucune carte bancaire n'est demandée.
 
 Q: Faut-il créer un compte ?
-A: Non, on peut jouer sans compte : les profils et les étoiles restent alors sur l'appareil. Un compte parent, gratuit, permet de sauvegarder les profils des enfants et de les retrouver sur un autre téléphone, une tablette ou un ordinateur. Il se crée en quelques secondes avec un e-mail et un mot de passe, depuis « Se connecter ». Les profils déjà créés sur l'appareil sont ajoutés au compte.
+A: Non, on peut jouer sans compte. Mais un compte parent gratuit permet de garder les profils et la progression de vos enfants (étoiles, jeux débloqués, accessoires de Titou) : sans compte, tout reste dans le navigateur de cet appareil et peut être perdu si vous changez d'appareil ou videz le navigateur. Le compte se crée en quelques secondes avec un e-mail et un mot de passe, depuis « Se connecter » ; les profils déjà créés sur l'appareil y sont ajoutés.
 
 Q: Hello Titou remplace-t-il un cours d'anglais ?
 A: Non. C'est un complément ludique pour faire entendre l'anglais à la maison, à petit rythme. Ce n'est pas un cours, ni une promesse de bilinguisme ou de résultat scolaire.
