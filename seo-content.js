@@ -26,7 +26,7 @@ window.HT_SEO = {
   agesTitle: "Pour quel âge ?",
   agesText: "Hello Titou s'adresse aux enfants de 4 à 8 ans. À 4–5 ans, les activités restent sur des mots simples et des images, avec peu de choix. Vers 6 ans, les groupes de mots s'allongent un peu. À 7–8 ans, l'enfant entend des phrases utiles et accède à davantage de jeux. Dans chaque thème, les mots vont du plus facile au plus difficile, selon l'âge et la progression.",
   priceTitle: "Combien ça coûte ?",
-  priceText: "Hello Titou est gratuit. Pas besoin de compte pour jouer : on appuie sur ▶ et c'est parti. Le compte parent, gratuit et facultatif, sert seulement à sauvegarder les profils des enfants et à les retrouver sur un autre appareil.",
+  priceText: "Hello Titou est gratuit. Pas besoin de compte pour jouer : on appuie sur ▶ et c'est parti. Créez un compte parent gratuit (facultatif) pour garder les profils et la progression de vos enfants — étoiles, jeux débloqués, accessoires de Titou — même si vous changez d'appareil ou videz le navigateur.",
   faqTitle: "Questions fréquentes des parents",
   faq: [
     {
@@ -51,7 +51,7 @@ window.HT_SEO = {
     },
     {
       q: "Faut-il créer un compte ?",
-      a: "Non, on peut jouer sans compte : les profils et les étoiles restent alors sur l'appareil. Un compte parent, gratuit, permet de sauvegarder les profils des enfants et de les retrouver sur un autre téléphone, une tablette ou un ordinateur. Il se crée en quelques secondes avec un e-mail et un mot de passe, depuis « Se connecter ». Les profils déjà créés sur l'appareil sont ajoutés au compte."
+      a: "Non, on peut jouer sans compte. Mais un compte parent gratuit permet de garder les profils et la progression de vos enfants (étoiles, jeux débloqués, accessoires de Titou) : sans compte, tout reste dans le navigateur de cet appareil et peut être perdu si vous changez d'appareil ou videz le navigateur. Le compte se crée en quelques secondes avec un e-mail et un mot de passe, depuis « Se connecter » ; les profils déjà créés sur l'appareil y sont ajoutés."
     },
     {
       q: "Hello Titou remplace-t-il un cours d'anglais ?",

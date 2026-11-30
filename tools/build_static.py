@@ -211,7 +211,7 @@ def extract_aide_html(index_html: str) -> str:
         "<p>Le jeu est gratuit et se lance tout de suite, sans compte. Touchez ▶ pour choisir un profil (mascotte, âge, prénom facultatif), puis une catégorie et un mini-jeu&nbsp;: Découvrir, Trouve, ou Mémoire. La voix est en anglais américain. Une consigne en français peut précéder les questions.</p>"
         "<p><a class=\"pill ok\" href=\"/#play\">Jouer avec Titou</a></p>"
         "<h2>Compte parent</h2>"
-        "<p>Le compte parent est gratuit et facultatif. Il sert à sauvegarder les profils de vos enfants (avatar, âge, étoiles, accessoires de Titou) et à les retrouver sur tous vos appareils. Sans compte, tout reste sur cet appareil. Si vous créez un compte plus tard, les profils déjà créés ici y sont ajoutés.</p>"
+        "<p>Le compte parent est gratuit et facultatif. Il permet de garder les profils et la progression de vos enfants (étoiles, jeux débloqués, accessoires de Titou) et de les retrouver sur tous vos appareils, même si le navigateur est vidé. Sans compte, tout reste sur cet appareil. Si vous créez un compte plus tard, les profils déjà créés ici y sont ajoutés.</p>"
         "<p><a class=\"pill ok\" href=\"/#signup\">Créer un compte</a> "
         "<a class=\"pill no\" href=\"/#auth\">Se connecter</a></p>"
         "<h2>Zone parents</h2>"
@@ -551,6 +551,7 @@ def home_prerender(seo: dict) -> str:
         '<div class="title"><h1>Hello Titou</h1><p>L\'anglais en s\'amusant, dès 4 ans</p></div>'
         '<a class="play-btn" href="/#play" aria-label="Jouer">▶</a>'
         '<p class="free-note">Gratuit · sans compte · rien à lire</p>'
+        '<a class="account-cta" href="/#signup">💾 Créez un compte gratuit pour garder les profils et la progression de vos enfants</a>'
         '<div class="preview-row"><span>🐶</span><span>🎨</span><span>🍏</span><span>🚒</span><span>🚀</span></div>'
         "</div>"
     )
